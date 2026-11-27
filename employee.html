@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>אונו פופס — סריקה לעובדים</title>
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="סריקה">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%A6%3C/text%3E%3C/svg%3E">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --p:#7c3aed; --pink:#db2777; --p-light:#ede9fe; --bg:#f5f3ff; --card:#fff; --text:#111827; --muted:#6b7280;
+      --border:#e5e7eb; --r:14px; --green:#059669; --green-bg:#d1fae5; --red:#dc2626; --red-bg:#fee2e2;
+      --yellow:#d97706; --yellow-bg:#fef3c7; --shadow:0 1px 3px rgba(0,0,0,.08); --shadow-md:0 4px 16px rgba(0,0,0,.10);
+    }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    [hidden] { display:none !important; }
+    body { font-family:'Segoe UI',system-ui,Arial,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    header { background:linear-gradient(135deg,var(--p),var(--pink)); color:#fff; padding:14px 18px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:50; box-shadow:0 4px 16px rgba(124,58,237,.3); }
+    header .logo { font-size:1.8rem; }
+    header h1 { font-size:1.15rem; font-weight:800; }
+    header .who { margin-inline-start:auto; background:rgba(255,255,255,.2); border:none; color:#fff; border-radius:20px; padding:6px 12px; font-family:inherit; font-weight:700; font-size:.82rem; cursor:pointer; }
+    main { max-width:560px; margin:0 auto; padding:16px 14px 80px; }
+    .card { background:var(--card); border-radius:var(--r); border:1px solid var(--border); padding:16px; margin-bottom:12px; box-shadow:var(--shadow); }
+    .btn { padding:12px 18px; border-radius:12px; border:none; cursor:pointer; font-size:1rem; font-family:inherit; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+    .btn:active { transform:scale(.97); }
+    .btn-primary { background:var(--p); color:#fff; }
+    .btn-outline { background:var(--p-light); color:var(--p); }
+    .btn-danger  { background:var(--red-bg); color:var(--red); }
+    .btn-sm { padding:6px 12px; font-size:.8rem; border-radius:8px; }
+    .btn-big { width:100%; padding:16px; font-size:1.1rem; }
+    input[type=text] { width:100%; padding:12px 14px; border:2px solid var(--border); border-radius:12px; font-size:1.05rem; font-family:inherit; outline:none; }
+    input[type=text]:focus { border-color:var(--p); }
+
+    .scan-box { border:2px dashed #c4b5fd; background:var(--p-light); color:#4c1d95; border-radius:var(--r); padding:16px; text-align:center; margin-bottom:12px; transition:background .2s; }
+    .scan-box.flash-ok  { background:#a7f3d0; }
+    .scan-box.flash-err { background:#fecaca; }
+    .scan-box .t { font-weight:800; font-size:1.05rem; margin-bottom:10px; }
+    .scan-row { display:flex; gap:6px; }
+    .scan-row input { direction:ltr; text-align:center; letter-spacing:1px; }
+    .cam-btn { margin-top:10px; width:100%; }
+    #camWrap { margin-top:10px; border-radius:12px; overflow:hidden; background:#000; }
+
+    .last { border:2px solid; border-radius:12px; padding:10px 12px; margin-bottom:12px; font-weight:700; }
+    .last.known   { border-color:var(--green); background:#ecfdf5; }
+    .last.unknown { border-color:#fbbf24; background:#fffbeb; }
+    .last .code { font-family:ui-monospace,Menlo,monospace; font-size:.75rem; color:var(--muted); direction:ltr; unicode-bidi:isolate; font-weight:500; }
+
+    .p-name { font-size:1.25rem; font-weight:800; }
+    .p-sub  { font-size:.85rem; color:var(--muted); margin-top:2px; }
+    .lbl { font-size:.85rem; font-weight:800; color:var(--muted); margin:14px 0 8px; }
+    .where { display:flex; flex-direction:column; gap:6px; }
+    .where-row { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-radius:10px; background:var(--green-bg); color:#065f46; font-weight:800; font-size:1.05rem; }
+    .where-row.wh { background:#f3f4f6; color:#374151; font-size:.88rem; font-weight:700; }
+    .none { padding:10px 14px; border-radius:10px; background:var(--yellow-bg); color:#78350f; font-weight:700; }
+    .fr-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+    .fr { height:46px; border-radius:10px; border:2px solid var(--border); background:#fff; font-weight:800; font-size:1rem; font-family:inherit; cursor:pointer; position:relative; color:var(--text); }
+    .fr.has { border-color:#6ee7b7; background:#ecfdf5; }
+    .fr.sel { background:var(--red); border-color:var(--red); color:#fff; }
+    .fr small { position:absolute; bottom:1px; left:0; right:0; font-size:.6rem; font-weight:700; opacity:.8; }
+    .amts { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .amt { height:50px; border-radius:10px; border:2px solid var(--border); background:#fff; font-weight:800; font-size:1.15rem; font-family:inherit; cursor:pointer; color:var(--text); }
+    .amt.sel { background:var(--red); border-color:var(--red); color:#fff; }
+    .amt.other { font-size:.9rem; }
+    .send { margin-top:16px; background:var(--red); color:#fff; }
+    .send.disabled { background:#9ca3af; }
+    .hint { font-size:.78rem; color:var(--muted); text-align:center; margin-top:8px; }
+
+    .rep { display:flex; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--border); }
+    .rep:last-child { border-bottom:none; }
+    .rep-info { flex:1; min-width:0; }
+    .rep-name { font-weight:700; font-size:.92rem; }
+    .rep-meta { font-size:.75rem; color:var(--muted); }
+    .rep-qty { font-weight:800; color:var(--red); direction:ltr; unicode-bidi:isolate; }
+    .st { font-size:.72rem; font-weight:800; border-radius:20px; padding:2px 8px; white-space:nowrap; }
+    .st.pending  { background:var(--yellow-bg); color:#92400e; }
+    .st.approved { background:var(--green-bg); color:var(--green); }
+    .st.rejected { background:var(--red-bg); color:var(--red); }
+    h3 { font-size:.95rem; font-weight:800; margin-bottom:6px; }
+
+    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:#1f2937; color:#fff; padding:11px 22px; border-radius:30px; font-size:.9rem; z-index:400; opacity:0; pointer-events:none; transition:opacity .25s,transform .25s; max-width:90vw; text-align:center; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .toast.error { background:var(--red); } .toast.success { background:var(--green); }
+    .banner { background:var(--red-bg); color:#991b1b; border-radius:12px; padding:12px; margin-bottom:12px; font-size:.88rem; }
+    .loading { text-align:center; color:var(--muted); padding:20px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🍦</div>
+  <h1>אונו פופס · סריקה</h1>
+  <button class="who" id="whoBtn" onclick="changeName()" hidden></button>
+</header>
+
+<main>
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- First time: who are you -->
+  <section id="nameView" hidden>
+    <div class="card">
+      <h3>👋 מה השם שלך?</h3>
+      <p class="p-sub" style="margin-bottom:12px">השם יופיע ליד כל דיווח שתשלח.</p>
+      <input type="text" id="nameInput" placeholder="למשל: דניאל" autocomplete="off">
+      <button class="btn btn-primary btn-big" style="margin-top:12px" onclick="saveName()">המשך</button>
+    </div>
+  </section>
+
+  <section id="scanView" hidden>
+    <div id="scanBox" class="scan-box">
+      <div class="t">📡 סרוק מוצר כדי לראות באיזה מקרר הוא</div>
+      <div class="scan-row">
+        <input type="text" id="scanInput" placeholder="סרוק או הקלד ברקוד" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="numeric" enterkeyhint="go">
+        <button class="btn btn-outline" onclick="submitManual()">↵</button>
+      </div>
+      <button class="btn btn-outline cam-btn" id="camBtn" onclick="toggleCamera()">📷 סרוק עם המצלמה</button>
+      <div id="camWrap" hidden><div id="camReader"></div></div>
+    </div>
+
+    <div id="lastBar"></div>
+    <div id="productBox"></div>
+
+    <div class="card">
+      <h3>🧾 הדיווחים שלי היום</h3>
+      <div id="myReports"><div class="loading">טוען...</div></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+// ═══════════════════════════════════════════════
+//  ⚙️  FIREBASE CONFIG (same database as the main app)
+// ═══════════════════════════════════════════════
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCK846i3XKnSDNRSaBJ84fA2jmC6xrBe8E",
+  authDomain: "onopops-a6241.firebaseapp.com",
+  projectId: "onopops-a6241",
+  storageBucket: "onopops-a6241.firebasestorage.app",
+  messagingSenderId: "205059199177",
+  appId: "1:205059199177:web:b7ced16b37efe3b5cd3d18",
+  measurementId: "G-5JDBSX4G61"
+};
+const FIRESTORE_DATABASE_ID = "d1356";
+const REPORTS = 'removalReports';   // employees only ever WRITE here — never to products
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import {
+  getFirestore, collection, doc, addDoc, deleteDoc, onSnapshot, query, where, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+const LS_NAME = 'onopops_employee_name';
+const STORE_FRIDGES = Array.from({length:11}, (_,i) => `store_${i+1}`);
+const AMOUNTS = [1, 2, 3, 4, 5, 6, 10];
+
+let db = null;
+let products = [];
+let myReports = [];
+let employee = localStorage.getItem(LS_NAME) || '';
+let cur = null;        // {pid, loc, amt}
+let lastCode = '';
+let sending = false;
+
+// ── helpers ──
+const r2 = n => Math.round(n * 100) / 100;
+const fmtQ = n => String(r2(n));
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function locLabel(loc) {
+  if (!loc) return '—';
+  if (loc.startsWith('store_'))     return 'מקרר חנות ' + loc.slice(6);
+  if (loc.startsWith('warehouse_')) return 'מקרר מחסן ' + loc.slice(10);
+  return loc;
+}
+function unitLabel(u) { return u === 'units' ? 'יחידות' : 'קרטונים'; }
+function getLocations(p) {
+  if (p.locations && typeof p.locations === 'object' && !Array.isArray(p.locations)) return p.locations;
+  return p.location ? { [p.location]: p.quantity ?? 0 } : {};
+}
+function normCode(c) { return String(c ?? '').trim().replace(/\s+/g, ''); }
+function codeVariants(c) {
+  const v = [c];
+  if (/^\d{12}$/.test(c))  v.push('0' + c);
+  if (/^0\d{12}$/.test(c)) v.push(c.slice(1));
+  return v;
+}
+function findByBarcode(code) {
+  const vs = codeVariants(normCode(code));
+  return products.find(p => (p.barcodes||[]).some(b => vs.includes(String(b)))) || null;
+}
+function tsMs(r) { return r.createdAt?.toMillis ? r.createdAt.toMillis() : (r.clientTs || Date.now()); }
+function timeStr(ms) { const d = new Date(ms); return d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }); }
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = `toast show ${type}`;
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function flash(ok) {
+  const el = document.getElementById('scanBox');
+  el.classList.remove('flash-ok','flash-err'); void el.offsetWidth;
+  el.classList.add(ok ? 'flash-ok' : 'flash-err');
+  setTimeout(() => el.classList.remove('flash-ok','flash-err'), 400);
+}
+let audioCtx = null;
+function beep(kind) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = kind === 'ok' ? 1100 : kind === 'send' ? 700 : 300;
+    g.gain.value = .12; o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + (kind === 'err' ? .3 : .12));
+  } catch(e) {}
+  if (navigator.vibrate) navigator.vibrate(kind === 'err' ? [80,60,80] : 40);
+}
+
+// ── name ──
+function showScreens() {
+  document.getElementById('nameView').hidden = !!employee;
+  document.getElementById('scanView').hidden = !employee;
+  const w = document.getElementById('whoBtn');
+  w.hidden = !employee; w.textContent = '👤 ' + employee;
+  if (employee) { listenMyReports(); focusScan(); }
+  else setTimeout(() => document.getElementById('nameInput').focus(), 50);
+}
+function saveName() {
+  const v = document.getElementById('nameInput').value.trim();
+  if (!v) { toast('כתוב את השם שלך', 'error'); return; }
+  employee = v; localStorage.setItem(LS_NAME, v);
+  showScreens();
+}
+function changeName() {
+  const v = prompt('השם שלך:', employee);
+  if (v === null || !v.trim()) return;
+  employee = v.trim(); localStorage.setItem(LS_NAME, employee);
+  showScreens();
+}
+document.getElementById('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveName(); });
+
+// ── Firestore ──
+function init() {
+  try {
+    db = getFirestore(initializeApp(FIREBASE_CONFIG), FIRESTORE_DATABASE_ID);
+    onSnapshot(collection(db, 'products'), snap => {
+      products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById('banner').hidden = true;
+      renderAll();
+    }, err => showErr(err));
+  } catch(e) { showErr(e); }
+}
+function showErr(e) {
+  const b = document.getElementById('banner');
+  b.innerHTML = '⚠️ <b>אין חיבור למערכת</b> — ' + esc(e.message || e);
+  b.hidden = false;
+}
+let unsubMine = null;
+function listenMyReports() {
+  if (!db) return;
+  if (unsubMine) unsubMine();
+  unsubMine = onSnapshot(query(collection(db, REPORTS), where('employee', '==', employee)), snap => {
+    const since = new Date(); since.setHours(0,0,0,0);
+    myReports = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .filter(r => tsMs(r) >= since.getTime())
+      .sort((a,b) => tsMs(b) - tsMs(a));
+    renderMyReports();
+  }, err => showErr(err));
+}
+
+// ── scanning ──
+function handleCode(raw) {
+  const code = normCode(raw);
+  if (!code) return;
+  lastCode = code;
+  const p = findByBarcode(code);
+  if (!p) {
+    cur = null; beep('err'); flash(false);
+  } else if (cur && cur.pid === p.id) {
+    cur.amt = r2(cur.amt + 1); beep('ok'); flash(true);   // same product again = +1
+  } else {
+    const inStore = STORE_FRIDGES.filter(l => (getLocations(p)[l] || 0) > 0);
+    cur = { pid: p.id, loc: inStore.length === 1 ? inStore[0] : '', amt: 1 };
+    beep('ok'); flash(true);
+  }
+  renderAll();
+  if (camOn && p) stopCamera();
+}
+function submitManual() {
+  const el = document.getElementById('scanInput');
+  const v = el.value; el.value = '';
+  handleCode(v);
+  focusScan();
+}
+document.getElementById('scanInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); submitManual(); }
+});
+function focusScan() {
+  const el = document.getElementById('scanInput');
+  // Don't pop the phone keyboard open by itself — only focus on desktops / with a hardware scanner.
+  if (matchMedia('(pointer:fine)').matches && document.activeElement !== el) el.focus({ preventScroll:true });
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('input, #camWrap')) focusScan();
+});
+
+// Camera scanning (phone)
+let cam = null, camOn = false;
+async function toggleCamera() { camOn ? stopCamera() : startCamera(); }
+async function startCamera() {
+  if (!window.Html5Qrcode) { toast('המצלמה לא נטענה — בדוק חיבור', 'error'); return; }
+  document.getElementById('camWrap').hidden = false;
+  document.getElementById('camBtn').textContent = '✕ סגור מצלמה';
+  try {
+    cam = cam || new Html5Qrcode('camReader', { verbose:false });
+    let lastHit = '', lastAt = 0;
+    await cam.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 140 } }, text => {
+      const now = Date.now();
+      if (text === lastHit && now - lastAt < 1500) return;
+      lastHit = text; lastAt = now;
+      handleCode(text);
+    });
+    camOn = true;
+  } catch(e) {
+    stopCamera();
+    toast('אין גישה למצלמה: ' + (e.message || e), 'error');
+  }
+}
+async function stopCamera() {
+  try { if (cam && camOn) await cam.stop(); } catch(e) {}
+  camOn = false;
+  document.getElementById('camWrap').hidden = true;
+  document.getElementById('camBtn').textContent = '📷 סרוק עם המצלמה';
+}
+
+// ── report form ──
+function pickFridge(loc) { if (cur) { cur.loc = loc; renderProduct(); } }
+function pickAmt(n)      { if (cur) { cur.amt = n;   renderProduct(); } }
+function otherAmt() {
+  if (!cur) return;
+  const v = prompt('כמה הוצאת?', cur.amt);
+  if (v === null) return;
+  const n = r2(parseFloat(v));
+  if (!(n > 0)) { toast('כמות לא תקינה', 'error'); return; }
+  cur.amt = n; renderProduct();
+}
+function closeProduct() { cur = null; lastCode = ''; renderAll(); focusScan(); }
+async function sendReport() {
+  if (!cur || sending) return;
+  const p = products.find(x => x.id === cur.pid);
+  if (!p) return;
+  if (!cur.loc) {
+    beep('err'); toast('בחר מאיזה מקרר הוצאת 👆', 'error');
+    return;
+  }
+  sending = true; renderProduct();
+  try {
+    await addDoc(collection(db, REPORTS), {
+      pid: p.id, productName: p.name || '', barcode: lastCode, unit: p.unit || '',
+      loc: cur.loc, qty: cur.amt, employee,
+      status: 'pending', createdAt: serverTimestamp(), clientTs: Date.now(),
+    });
+    beep('send');
+    toast(`📤 נשלח: ${fmtQ(cur.amt)} × ${p.name}`, 'success');
+    cur = null; lastCode = '';
+  } catch(e) {
+    beep('err'); toast('שגיאה בשליחה: ' + (e.message || e), 'error');
+  }
+  sending = false; renderAll(); focusScan();
+}
+async function cancelReport(id) {
+  if (!confirm('לבטל את הדיווח?')) return;
+  try { await deleteDoc(doc(db, REPORTS, id)); toast('הדיווח בוטל ↩️'); }
+  catch(e) { toast('שגיאה: ' + (e.message || e), 'error'); }
+}
+
+// ── rendering ──
+function renderAll() { renderLast(); renderProduct(); renderMyReports(); }
+function renderLast() {
+  const box = document.getElementById('lastBar');
+  if (!lastCode) { box.innerHTML = ''; return; }
+  const p = findByBarcode(lastCode);
+  box.innerHTML = p
+    ? `<div class="last known">✅ נסרק: ${esc(p.name)}<div class="code">🏷️ ${esc(lastCode)}</div></div>`
+    : `<div class="last unknown">❓ נסרק: ברקוד לא קיים במערכת — תגיד למנהל<div class="code">🏷️ ${esc(lastCode)}</div></div>`;
+}
+function renderProduct() {
+  const box = document.getElementById('productBox');
+  const p = cur && products.find(x => x.id === cur.pid);
+  if (!p) { box.innerHTML = ''; return; }
+  const locs = getLocations(p);
+  const unit = unitLabel(p.unit);
+  const store = STORE_FRIDGES.filter(l => (locs[l] || 0) > 0);
+  const wh = Object.entries(locs).filter(([k,v]) => k.startsWith('warehouse_') && v > 0);
+  const amts = [...AMOUNTS];
+  if (!amts.includes(cur.amt)) { amts.push(cur.amt); amts.sort((a,b) => a - b); }
+  box.innerHTML = `<div class="card">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+      <div><div class="p-name">${esc(p.name)}</div><div class="p-sub">${esc(p.vendor || '')}</div></div>
+      <button class="btn btn-sm btn-outline" onclick="closeProduct()">✕</button>
+    </div>
+
+    <div class="lbl">📍 איפה זה בחנות?</div>
+    <div class="where">
+      ${store.length
+        ? store.map(l => `<div class="where-row"><span>❄️ ${esc(locLabel(l))}</span><span>${fmtQ(locs[l])} ${unit}</span></div>`).join('')
+        : `<div class="none">לפי המערכת אין מהמוצר הזה באף מקרר בחנות</div>`}
+      ${wh.map(([k,v]) => `<div class="where-row wh"><span>🏭 ${esc(locLabel(k))}</span><span>${fmtQ(v)} ${unit}</span></div>`).join('')}
+    </div>
+
+    <div class="lbl">➖ מאיזה מקרר הוצאת? ${cur.loc ? `<b style="color:var(--red)">${esc(locLabel(cur.loc))}</b>` : ''}</div>
+    <div class="fr-grid">
+      ${STORE_FRIDGES.map(l => { const q = locs[l] || 0; return `<button class="fr${q > 0 ? ' has' : ''}${cur.loc === l ? ' sel' : ''}" onclick="pickFridge('${l}')">${l.slice(6)}${q > 0 ? `<small>${fmtQ(q)}</small>` : ''}</button>`; }).join('')}
+    </div>
+
+    <div class="lbl">🔢 כמה הוצאת? (${unit})</div>
+    <div class="amts">
+      ${amts.map(n => `<button class="amt${n === cur.amt ? ' sel' : ''}" onclick="pickAmt(${n})">${fmtQ(n)}</button>`).join('')}
+      <button class="amt other" onclick="otherAmt()">אחר…</button>
+    </div>
+
+    <button class="btn btn-big send${cur.loc && !sending ? '' : ' disabled'}" onclick="sendReport()">
+      ${sending ? '⏳ שולח...' : `📤 שלח דיווח · הוצאתי ${fmtQ(cur.amt)}${cur.loc ? ' מ' + esc(locLabel(cur.loc)) : ''}`}
+    </button>
+    <p class="hint">סריקה חוזרת של אותו מוצר = +1 · הדיווח נשלח למנהל לאישור</p>
+  </div>`;
+}
+function renderMyReports() {
+  const box = document.getElementById('myReports');
+  if (!box || !employee) return;
+  if (!myReports.length) { box.innerHTML = `<p class="p-sub" style="text-align:center;padding:8px">עוד לא שלחת דיווחים היום</p>`; return; }
+  const ST = { pending:'⏳ ממתין', approved:'✅ אושר', rejected:'❌ נדחה' };
+  box.innerHTML = myReports.map(r => `<div class="rep">
+    <div class="rep-info">
+      <div class="rep-name">${esc(r.productName)}</div>
+      <div class="rep-meta">${esc(locLabel(r.loc))} · ${timeStr(tsMs(r))}</div>
+    </div>
+    <span class="rep-qty">−${fmtQ(r.status === 'approved' && r.appliedQty != null ? r.appliedQty : r.qty)}</span>
+    <span class="st ${esc(r.status)}">${ST[r.status] || esc(r.status)}</span>
+    ${r.status === 'pending' ? `<button class="btn btn-sm btn-danger" onclick="cancelReport('${r.id}')" title="בטל">↩️</button>` : ''}
+  </div>`).join('');
+}
+
+Object.assign(window, { saveName, changeName, submitManual, toggleCamera, pickFridge, pickAmt, otherAmt, closeProduct, sendReport, cancelReport });
+
+init();
+showScreens();
+</script>
+</body>
+</html>
